@@ -10,34 +10,53 @@
 	"compatibility_flags": [
 		"global_fetch_strictly_public"
 	],
-	"assets": {
-		// The path to the directory containing the `index.html` file to be served at `/`
-		"directory": "./public"
-	},
 	"observability": {
-		"enabled": true
-	}
+		"enabled": true,
+	},
 	/**
-	 * Smart Placement
-	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
+	 * Cron Triggers
+	 * Run your Worker on a schedule
+	 * https://developers.cloudflare.com/workers/configuration/cron-triggers/
+	 *
+	 * Examples:
+	 * - "* /5 * * * *"  = Every 5 minutes
+	 * - "* /15 * * * *" = Every 15 minutes
+	 * - "0 * * * *"    = Every hour
+	 * - "0 * /2 * * *"  = Every 2 hours
 	 */
-	// "placement": {  "mode": "smart" }
+	"triggers": {
+		"crons": [
+			"*/15 * * * *"
+		],
+	},
 	/**
-	 * Bindings
-	 * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
-	 * databases, object storage, AI inference, real-time communication and more.
-	 * https://developers.cloudflare.com/workers/runtime-apis/bindings/
+	 * KV Namespace Bindings
+	 * For storing processed email IDs
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#kv-namespaces
+	 *
+	 * To create the KV namespace, run:
+	 * npx wrangler kv namespace create PROCESSED_EMAILS
 	 */
+	"kv_namespaces": [
+		{
+			"binding": "PROCESSED_EMAILS",
+			"id": "b8ce09ffefdb41fabab9ccc3676dd896"
+		}
+	],
 	/**
 	 * Environment Variables
+	 * For non-sensitive config like email address
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
-	 * Note: Use secrets to store sensitive data.
-	 * https://developers.cloudflare.com/workers/configuration/secrets/
 	 */
-	// "vars": {  "MY_VARIABLE": "production_value" }
+	"vars": {
+		"ZOHO_EMAIL": "holds@shortdiv.com",
+	},
 	/**
-	 * Service Bindings (communicate between multiple Workers)
-	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
+	 * Secrets
+	 * For sensitive data like API keys
+	 * https://developers.cloudflare.com/workers/configuration/secrets/
+	 *
+	 * To set secrets, run:
+	 * npx wrangler secret put ZOHO_API_KEY
 	 */
-	// "services": [  {   "binding": "MY_SERVICE",   "service": "my-service"  } ]
 }
