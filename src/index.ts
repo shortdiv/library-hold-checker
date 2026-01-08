@@ -60,6 +60,26 @@ app.get('/oauth/callback', async (c) => {
 	}
 });
 
+app.get('/token/refresh', async (c) => {
+	const oauthClient = c.get('oauthClient');
+
+	try {
+		const refreshUrl = oauthClient.UrlBuilder('refresh', {});
+
+		const response = await oauthClient.post({}, refreshUrl.toString());
+		const data = await response.json();
+
+		return c.json(data);
+	} catch (err) {
+		return c.json(
+			{
+				message: `Token refresh failed: ${err}`,
+			},
+			500,
+		);
+	}
+});
+
 // Manual trigger endpoint for testing
 app.post('/check', (c) => {
 	try {

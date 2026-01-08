@@ -19,8 +19,16 @@ const AuthParamsSchema = z.object({
 	scope: z.string(),
 });
 
+const RefreshParamsSchema = z.object({
+	grant_type: z.string().optional(),
+	client_id: z.string().optional(),
+	client_secret: z.string().optional(),
+	refresh_token: z.string().optional(),
+});
+
 type TokenParams = z.infer<typeof TokenParamsSchema>;
 type AuthParams = z.infer<typeof AuthParamsSchema>;
+type RefreshParams = z.infer<typeof RefreshParamsSchema>;
 
 export class OauthClient extends Client {
 	tokenUrl: string;
@@ -34,9 +42,9 @@ export class OauthClient extends Client {
 		this.redirectUrl = env.ZOHO_REDIRECT_URL;
 	}
 
-	UrlBuilder(type: string, params: Record<string, string>) {
+	UrlBuilder(type: string, params: Record<string, string> = {}) {
 		let url: string;
-		let validParams: TokenParams | AuthParams;
+		let validParams: TokenParams | AuthParams | RefreshParams;
 		let queryParams: URLSearchParams;
 
 		switch (type) {
@@ -59,6 +67,17 @@ export class OauthClient extends Client {
 				});
 				queryParams = new URLSearchParams(validParams as Record<string, string>);
 				url = this.authUrl;
+				break;
+			case 'refresh':
+				validParams = RefreshParamsSchema.parse({
+					...params,
+					grant_type: 'refresh_token',
+					client_id: this.env.ZOHO_CLIENT_ID,
+					client_secret: this.env.ZOHO_CLIENT_SECRET,
+					refresh_token: this.env.ZOHO_REFRESH_TOKEN,
+				});
+				queryParams = new URLSearchParams(validParams as Record<string, string>);
+				url = this.tokenUrl;
 				break;
 			default:
 				throw new Error('type not found');
