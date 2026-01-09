@@ -1,7 +1,11 @@
 import { Hono } from 'hono';
+import { checkForLibraryHolds } from './lib/emailChecker';
 import { OauthClient } from './lib/authClient';
+import { ZohoMailClient } from './lib/zohoMailClient';
 
 export type Bindings = {
+	ZOHO_ACCOUNT_ID: string;
+	ZOHO_FOLDER_ID: string;
 	ZOHO_ACCESS_TOKEN: string;
 	ZOHO_REFRESH_TOKEN: string;
 	ZOHO_CLIENT_ID: string;
@@ -13,12 +17,14 @@ export type Bindings = {
 
 type Variables = {
 	oauthClient: OauthClient;
+	zohoMailClient: ZohoMailClient;
 };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 app.use('*', async (c, next) => {
 	c.set('oauthClient', new OauthClient('', c.env));
+	c.set('zohoMailClient', new ZohoMailClient('', c.env));
 	await next();
 });
 
@@ -31,7 +37,8 @@ app.get('/token', (c) => {
 	const authUrl = oauthClient.UrlBuilder('auth', {
 		response_type: 'code',
 		access_type: 'offline',
-		scope: 'ZohoMail.messages.READ',
+		scope:
+			'ZohoMail.organization.accounts.ALL ZohoMail.accounts.ALL ZohoMail.folders.ALL ZohoMail.partner.organization.ALL ZohoMail.messages.ALL',
 	});
 
 	return c.redirect(authUrl.href);
@@ -45,7 +52,8 @@ app.get('/oauth/callback', async (c) => {
 
 	const oauthClient = c.get('oauthClient');
 	const fullTokenUrl = oauthClient.UrlBuilder('token', {
-		scope: 'ZohoMail.messages.READ',
+		scope:
+			'ZohoMail.organization.accounts.ALL ZohoMail.accounts.ALL ZohoMail.folders.ALL ZohoMail.partner.organization.ALL ZohoMail.messages.ALL',
 		code: code,
 	});
 
@@ -81,10 +89,12 @@ app.get('/token/refresh', async (c) => {
 });
 
 // Manual trigger endpoint for testing
-app.post('/check', (c) => {
+app.get('/check', async (c) => {
 	try {
+		const zohoMailClient = c.get('zohoMailClient');
 		/* await checkForLibraryHolds(c.env); */
-		return c.json({ success: true, message: 'Check completed' });
+		const response = await zohoMailClient.getAllMail();
+		return c.json({ success: true, message: 'Check completed', data: JSON.stringify(response) });
 	} catch (error) {
 		return c.json({ success: false, error: String(error) }, 500);
 	}

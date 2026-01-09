@@ -9,6 +9,10 @@ export default class Client {
 		this.env = env;
 	}
 
+	protected getAuthHeaders(): Record<string, string> {
+		return {};
+	}
+
 	async get(params?: Record<string, string>, url: string = this.baseUrl, headers?: Record<string, string>): Promise<Response> {
 		const fullUrl = new URL(url);
 
@@ -22,6 +26,7 @@ export default class Client {
 			method: 'GET',
 			headers: {
 				'Content-Type': 'application/json',
+				...this.getAuthHeaders(),
 				...headers,
 			},
 		});
@@ -48,6 +53,7 @@ export default class Client {
 			method: 'POST',
 			headers: {
 				'Content-Type': contentType,
+				...this.getAuthHeaders(),
 				...headers,
 			},
 			body: requestBody,
@@ -59,6 +65,7 @@ export default class Client {
 			method: 'PUT',
 			headers: {
 				'Content-Type': 'application/json',
+				...this.getAuthHeaders(),
 				...headers,
 			},
 			body: body ? JSON.stringify(body) : undefined,
