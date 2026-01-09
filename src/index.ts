@@ -90,10 +90,12 @@ app.get('/token/refresh', async (c) => {
 
 // Manual trigger endpoint for testing
 app.get('/check', async (c) => {
+	const url = new URL(c.req.url);
+	const terms = url.searchParams.get('terms') || '';
+	console.log(terms);
 	try {
 		const zohoMailClient = c.get('zohoMailClient');
-		/* await checkForLibraryHolds(c.env); */
-		const response = await zohoMailClient.getAllMail();
+		const response = await zohoMailClient.getFilteredMail(terms);
 		return c.json({ success: true, message: 'Check completed', data: JSON.stringify(response) });
 	} catch (error) {
 		return c.json({ success: false, error: String(error) }, 500);

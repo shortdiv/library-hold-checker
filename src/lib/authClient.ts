@@ -36,10 +36,15 @@ export class OauthClient extends Client {
 	redirectUrl: string;
 
 	constructor(baseUrl: string, env: Bindings) {
-		super(baseUrl, env);
+		super(baseUrl, 'https://accounts.zoho.com/oauth/v2/token', env);
 		this.tokenUrl = 'https://accounts.zoho.com/oauth/v2/token';
 		this.authUrl = 'https://accounts.zoho.com/oauth/v2/auth';
 		this.redirectUrl = env.ZOHO_REDIRECT_URL;
+	}
+
+	refreshToken() {
+		const url = this.UrlBuilder('refresh');
+		return this.post({}, url.toString());
 	}
 
 	UrlBuilder(type: string, params: Record<string, string> = {}) {
