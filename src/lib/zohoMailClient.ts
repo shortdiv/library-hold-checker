@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import Client from './client';
-import type { Bindings } from '../index';
+import type { Bindings } from '../types';
 
 const RefreshParamsSchema = z.object({
 	grant_type: z.string().optional(),

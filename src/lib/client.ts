@@ -1,4 +1,4 @@
-import type { Bindings } from '../index';
+import type { Bindings } from '../types';
 
 export default class Client {
 	baseUrl: string;

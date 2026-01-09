@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import Client from './client';
-import type { Bindings } from '../index';
+import type { Bindings } from '../types';
 
 const TokenParamsSchema = z.object({
 	response_type: z.string(),

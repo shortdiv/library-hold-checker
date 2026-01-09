@@ -2,18 +2,7 @@ import { Hono } from 'hono';
 import { checkForLibraryHolds } from './lib/emailChecker';
 import { OauthClient } from './lib/authClient';
 import { ZohoMailClient } from './lib/zohoMailClient';
-
-export type Bindings = {
-	ZOHO_ACCOUNT_ID: string;
-	ZOHO_FOLDER_ID: string;
-	ZOHO_ACCESS_TOKEN: string;
-	ZOHO_REFRESH_TOKEN: string;
-	ZOHO_CLIENT_ID: string;
-	ZOHO_CLIENT_SECRET: string;
-	ZOHO_EMAIL: string;
-	ZOHO_REDIRECT_URL: string;
-	PROCESSED_EMAILS: KVNamespace;
-};
+import type { Bindings } from './types';
 
 type Variables = {
 	oauthClient: OauthClient;
@@ -107,8 +96,8 @@ export default {
 	fetch: app.fetch,
 
 	// Cron trigger handler - runs on schedule
-	async scheduled(event: ScheduledEvent, env: Bindings, ctx: ExecutionContext) {
-		console.log('Cron triggered at:', new Date(event.scheduledTime).toISOString());
+	async scheduled(controller: ScheduledController, env: Bindings, ctx: ExecutionContext) {
+		console.log('Cron triggered at:', new Date(controller.scheduledTime).toISOString());
 
 		// Use waitUntil to ensure the async work completes
 		ctx.waitUntil(checkForLibraryHolds(env));
